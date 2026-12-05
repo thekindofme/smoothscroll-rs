@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>smoothscroll — Smooth mouse-wheel scrolling for Mac</title>
+  <meta name="description" content="Smooth your mouse wheel on macOS with a tiny, free menu-bar app. Tune the feel of each turn and keep your trackpad and Magic Mouse gestures as they are.">
+  <link rel="canonical" href="https://smoothscroll.yasithfernando.com/">
+  <meta name="color-scheme" content="light dark">
+  <meta name="theme-color" content="#faf8f3" media="(prefers-color-scheme: light)">
+  <meta name="theme-color" content="#1c1d1e" media="(prefers-color-scheme: dark)">
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://smoothscroll.yasithfernando.com/">
+  <meta property="og:title" content="smoothscroll — Smooth mouse-wheel scrolling for Mac">
+  <meta property="og:description" content="A tiny, free macOS menu-bar app that smooths your mouse wheel and leaves trackpad gestures alone.">
+  <meta property="og:image" content="https://smoothscroll.yasithfernando.com/icon.png">
+  <meta property="og:image:alt" content="The smoothscroll app icon, a silver scroll wheel on blue.">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="smoothscroll for Mac">
+  <meta name="twitter:description" content="Smooth mouse-wheel scrolling in a tiny macOS menu-bar app.">
+  <meta name="twitter:image" content="https://smoothscroll.yasithfernando.com/icon.png">
+  <meta name="twitter:image:alt" content="The smoothscroll app icon, a silver scroll wheel on blue.">
+  <link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+  <link rel="icon" type="image/png" sizes="16x16" href="favicon-16.png">
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+  <header class="masthead">
+    <a class="brand" href="./"><img src="apple-touch-icon.png" width="36" height="36" alt="">smoothscroll</a>
+    <nav aria-label="Page sections"><a href="#features">Features</a><a href="#install">Install</a></nav>
+  </header>
+
+  <main id="main">
+    <section class="hero" aria-labelledby="pitch">
+      <div>
+        <h1 id="pitch">Smooth scrolling for your <em>mouse wheel.</em></h1>
+        <p class="lede">A tiny menu-bar app for Mac that turns each notch of your scroll wheel into a gentle glide.</p>
+        <div class="actions">
+          <a class="download" href="#install">Build it yourself</a>
+          <a class="source" href="https://github.com/thekindofme/smoothscroll-rs">View on GitHub <span aria-hidden="true">↗</span></a>
+        </div>
+        <p class="note">Free and open source · macOS 13 or later</p>
+      </div>
+      <div class="preview">
+        <img src="screenshot.png" class="window" width="496" height="596" decoding="sync" alt="smoothscroll Settings with wheel direction, hold-to keys, and Step, Speed, and Duration controls." onerror="this.hidden = true">
+        <img class="app-art" src="icon.png" srcset="apple-touch-icon.png 1x, icon.png 2x" width="180" height="180" decoding="sync" alt="">
+      </div>
+    </section>
+
+    <section class="features" id="features" aria-label="Features">
+      <div>
+        <h2>Smooth wheel</h2>
+        <p>Switch smoothing on or off, reverse the wheel, or tune Step, Speed, and Duration. Trackpads and Magic Mouse keep their usual feel.</p>
+      </div>
+      <div>
+        <h2>Hold-to keys</h2>
+        <dl class="keys">
+          <div><dt><kbd>Option</kbd></dt><dd>Scroll 5× faster</dd></div>
+          <div><dt><kbd>Shift</kbd></dt><dd>Scroll horizontally</dd></div>
+          <div><dt><kbd>Command</kbd></dt><dd>Skip smoothing</dd></div>
+        </dl>
+      </div>
+      <div>
+        <h2>Light</h2>
+        <p>Built in Rust with native AppKit. About 12 MB of memory and 0% CPU at idle. Launch at login or hide the menu-bar icon in Settings.</p>
+      </div>
+    </section>
+
+    <section class="guide" id="install" aria-labelledby="install-title">
+      <h2 id="install-title">Install</h2>
+      <div>
+        <p>smoothscroll is built from source for now. You’ll need Rust and the Xcode Command Line Tools.</p>
+        <pre><code>git clone https://github.com/thekindofme/smoothscroll-rs.git
+cd smoothscroll-rs
+scripts/bundle.sh</code></pre>
+        <ol>
+          <li>Move <strong>dist/smoothscroll.app</strong> to Applications and open it.</li>
+          <li>In <strong>System Settings → Privacy &amp; Security → Accessibility</strong>, allow smoothscroll to read and re-post wheel events. It never reads what you type and makes no network connections.</li>
+        </ol>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <div><a href="https://www.yasithfernando.com/projects/">Made by Yasith Fernando</a><a href="https://github.com/thekindofme/smoothscroll-rs">GitHub <span aria-hidden="true">↗</span></a></div>
+    <p>The scrolling engine is a Rust port of the algorithm in <a href="https://github.com/Caldis/Mos">Mos by Caldis</a>.
+      smoothscroll is <a rel="license" href="https://github.com/thekindofme/smoothscroll-rs/blob/main/LICENSE">MIT licensed</a> and independent of Mos.</p>
+  </footer>
+</body>
+</html>

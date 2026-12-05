@@ -1,0 +1,6 @@
+{
+  "name": "smoothscroll",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "site" },
+  "routes": [{ "pattern": "smoothscroll.yasithfernando.com", "custom_domain": true }]
+}
