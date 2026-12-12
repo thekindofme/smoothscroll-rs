@@ -37,23 +37,6 @@ impl Settings {
         duration: 4.35,
     };
 
-    pub fn sanitized(self) -> Settings {
-        fn sanitize(value: f64, range: (f64, f64), default: f64) -> f64 {
-            if value.is_nan() {
-                default
-            } else {
-                value.clamp(range.0, range.1)
-            }
-        }
-
-        Settings {
-            step: sanitize(self.step, Self::STEP_RANGE, Self::DEFAULT.step),
-            speed: sanitize(self.speed, Self::SPEED_RANGE, Self::DEFAULT.speed),
-            duration: sanitize(self.duration, Self::DURATION_RANGE, Self::DEFAULT.duration),
-            ..self
-        }
-    }
-
     pub fn on_wheel(&self, input: WheelInput, mods: Modifiers) -> WheelAction {
         let speed = self.speed * if mods.dash { 5.0 } else { 1.0 };
         let speed = if self.reverse { -speed } else { speed };

@@ -66,10 +66,13 @@ struct Installed {
 // from another thread, and CFRunLoopStop can wake the owning thread.
 unsafe impl Send for Installed {}
 
-pub fn refresh(mtm: MainThreadMarker, prompt: bool) -> bool {
+pub fn refresh(mtm: MainThreadMarker, enabled: bool, prompt: bool) -> bool {
     if !is_trusted(prompt) {
         stop(mtm);
         return false;
+    }
+    if !enabled {
+        return true;
     }
     SESSION.with_borrow_mut(|slot| {
         if slot.as_ref().is_some_and(Session::check_ports) {
@@ -307,9 +310,6 @@ fn event_flags(event: &CGEvent) -> FlagState {
 
 fn handle_key(kind: EventType, event: &CGEvent) {
     let mut input = state::lock(&state::shared().input);
-    if !input.enabled {
-        return;
-    }
     let bindings = input.bindings;
     if kind == EventType::FlagsChanged {
         input.modifiers.update_flags(bindings, event_flags(event));
@@ -342,9 +342,6 @@ fn handle_scroll(event: &CGEvent) -> bool {
     let mut animation = state::lock(&shared.animation);
     let (settings, modifiers) = {
         let mut runtime = state::lock(&shared.input);
-        if !runtime.enabled {
-            return false;
-        }
         let bindings = runtime.bindings;
         runtime.modifiers.update_flags(bindings, event_flags(event));
         (runtime.settings, runtime.modifiers)

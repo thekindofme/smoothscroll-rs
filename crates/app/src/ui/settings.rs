@@ -1,5 +1,3 @@
-//! The lazily constructed AppKit settings window.
-
 use std::cell::{Cell, OnceCell, RefCell};
 use std::ptr::{self, NonNull};
 
@@ -8,7 +6,7 @@ use engine::hotkeys::{key_label, modifier_family, ModifierFamily};
 use engine::Settings;
 use objc2::rc::Retained;
 use objc2::runtime::{AnyObject, ProtocolObject, Sel};
-use objc2::{define_class, msg_send, sel, MainThreadMarker, MainThreadOnly};
+use objc2::{define_class, msg_send, sel, ClassType, MainThreadMarker, MainThreadOnly};
 use objc2_app_kit::{
     NSAccessibility, NSApplication, NSBackingStoreType, NSBox, NSBoxType, NSButton, NSColor,
     NSControl, NSControlSize, NSControlStateValueOn, NSEvent, NSEventMask, NSEventModifierFlags,
@@ -143,9 +141,8 @@ define_class!(
         #[unsafe(method(changeNumber:))]
         fn change_number(&self, sender: &NSControl) {
             with_settings(|settings| {
-                let tag = sender.tag() as usize;
-                if let Some(row) = settings.numbers.get(tag % 10) {
-                    row.change(sender.doubleValue(), tag < 10, self.mtm());
+                if let Some(row) = settings.numbers.get(sender.tag() as usize) {
+                    row.change(sender.doubleValue(), sender.isKindOfClass(NSSlider::class()), self.mtm());
                 }
             });
         }
@@ -288,8 +285,7 @@ impl SettingsWindow {
                 number: |c| &mut c.step,
                 min_decimals: 0,
                 suffix: " px",
-                slider_snap: 1.0,
-                stepper_increment: 1.0,
+                increment: 1.0,
             },
             NumericSpec {
                 title: "Speed",
@@ -298,8 +294,7 @@ impl SettingsWindow {
                 number: |c| &mut c.speed,
                 min_decimals: 1,
                 suffix: "×",
-                slider_snap: 0.1,
-                stepper_increment: 0.1,
+                increment: 0.1,
             },
             NumericSpec {
                 title: "Duration",
@@ -308,15 +303,14 @@ impl SettingsWindow {
                 number: |c| &mut c.duration,
                 min_decimals: 1,
                 suffix: "",
-                slider_snap: 0.05,
-                stepper_increment: 0.05,
+                increment: 0.05,
             },
         ]
         .map(|spec| NumericRow::new(spec, &target, &form));
         for (index, row) in numbers.iter().enumerate() {
             row.slider.setTag(index as isize);
-            row.field.setTag(10 + index as isize);
-            row.stepper.setTag(20 + index as isize);
+            row.field.setTag(index as isize);
+            row.stepper.setTag(index as isize);
         }
 
         section_title("Hold to", &form, 22.0);
@@ -593,8 +587,7 @@ struct NumericSpec {
     number: fn(&mut Config) -> &mut f64,
     min_decimals: usize,
     suffix: &'static str,
-    slider_snap: f64,
-    stepper_increment: f64,
+    increment: f64,
 }
 
 struct NumericRow {
@@ -657,7 +650,7 @@ impl NumericRow {
 
         stepper.setMinValue(min);
         stepper.setMaxValue(max);
-        stepper.setIncrement(spec.stepper_increment);
+        stepper.setIncrement(spec.increment);
         stepper.setValueWraps(false);
         let name = NSString::from_str(spec.title);
         let title = NSTextField::labelWithString(&name, mtm);
@@ -691,7 +684,7 @@ impl NumericRow {
     fn change(&self, value: f64, from_slider: bool, mtm: MainThreadMarker) {
         if value.is_finite() {
             let value = self.rounded(if from_slider {
-                (value / self.spec.slider_snap).round() * self.spec.slider_snap
+                (value / self.spec.increment).round() * self.spec.increment
             } else {
                 value
             });

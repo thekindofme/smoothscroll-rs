@@ -41,25 +41,25 @@ pub fn update_config(mtm: MainThreadMarker, change: impl FnOnce(&mut Config)) {
         return;
     }
 
-    let rebind = config.bindings() != previous.bindings();
-    if rebind {
+    let restart_taps =
+        config.enabled != previous.enabled || config.bindings() != previous.bindings();
+    if restart_taps {
+        // Joining the tap thread also clears held keys and cancels the glide.
         tap::stop(mtm);
     }
     CONFIG.set(config);
     state::apply_config(&config);
-    if rebind {
+    if restart_taps {
         crate::refresh_taps(mtm, false);
     }
     if !SAVE_PENDING.replace(true) {
-        schedule_timer(
-            0.3,
-            false,
-            |_, _| {
-                CONFIG.get().save();
-                SAVE_PENDING.set(false);
-            },
-            mtm,
-        );
+        schedule_timer(0.3, false, |_, _| save_pending(), mtm);
+    }
+}
+
+pub fn save_pending() {
+    if SAVE_PENDING.replace(false) {
+        CONFIG.get().save();
     }
 }
 

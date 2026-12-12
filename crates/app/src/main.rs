@@ -57,7 +57,7 @@ define_class!(
 
         #[unsafe(method(applicationWillTerminate:))]
         fn application_will_terminate(&self, _: &NSNotification) {
-            ui::config().save();
+            ui::save_pending();
         }
     }
 );
@@ -105,16 +105,13 @@ pub(crate) fn schedule_timer(
 }
 
 fn refresh_taps(mtm: MainThreadMarker, prompt: bool) -> bool {
-    let installed = tap::refresh(mtm, prompt);
+    let installed = tap::refresh(mtm, ui::config().enabled, prompt);
     ui::settings::set_permission_required(!installed);
     installed
 }
 
 fn set_interactive_qos() {
-    extern "C" {
-        fn pthread_set_qos_class_self_np(qos_class: u32, relative_priority: i32) -> i32;
-    }
-    const QOS_CLASS_USER_INTERACTIVE: u32 = 0x21;
-    // SAFETY: The class and relative priority are valid for the calling thread.
-    unsafe { pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0) };
+    use libc::qos_class_t::QOS_CLASS_USER_INTERACTIVE;
+    // SAFETY: Zero is a valid relative priority for the calling thread.
+    unsafe { libc::pthread_set_qos_class_self_np(QOS_CLASS_USER_INTERACTIVE, 0) };
 }

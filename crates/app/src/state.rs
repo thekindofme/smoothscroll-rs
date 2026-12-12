@@ -4,7 +4,6 @@ use engine::{Engine, Modifiers, Settings};
 use std::sync::{Mutex, MutexGuard, OnceLock, PoisonError};
 
 pub struct Input {
-    pub enabled: bool,
     pub settings: Settings,
     pub bindings: [Option<u16>; 3],
     pub modifiers: Modifiers,
@@ -13,7 +12,6 @@ pub struct Input {
 impl Input {
     fn from_config(config: &Config) -> Self {
         Self {
-            enabled: config.enabled,
             settings: config.settings(),
             bindings: config.bindings(),
             modifiers: Modifiers::default(),
@@ -53,16 +51,7 @@ pub fn lock<T>(mutex: &Mutex<T>) -> MutexGuard<'_, T> {
 }
 
 pub fn apply_config(config: &Config) {
-    let shared = shared();
-    let mut animation = lock(&shared.animation);
-    let mut input = lock(&shared.input);
-    if input.bindings != config.bindings() || !config.enabled {
-        input.modifiers = Modifiers::default();
-    }
-    if input.enabled && !config.enabled {
-        animation.stop();
-    }
-    input.enabled = config.enabled;
+    let mut input = lock(&shared().input);
     input.bindings = config.bindings();
     input.settings = config.settings();
 }

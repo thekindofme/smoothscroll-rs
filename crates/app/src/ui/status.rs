@@ -1,5 +1,3 @@
-//! Status item and application menu.
-
 use std::cell::RefCell;
 
 use objc2::rc::Retained;

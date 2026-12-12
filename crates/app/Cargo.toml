@@ -14,8 +14,9 @@ path = "src/main.rs"
 
 [dependencies]
 engine = { path = "../engine" }
+libc = "0.2"
 serde = { version = "1", features = ["derive"] }
-serde_json = { version = "1", features = ["raw_value"] }
+serde_json = { version = "1.0.157", features = ["raw_value"] }
 
 block2 = "0.6"
 objc2 = "0.6"
@@ -32,12 +33,12 @@ objc2-app-kit = { version = "0.3", default-features = false, features = [
     "NSUserInterfaceLayout", "NSView", "NSWindow", "NSWorkspace",
 ] }
 objc2-foundation = { version = "0.3", default-features = false, features = [
-    "std", "block2", "NSArray", "NSDate", "NSError", "NSFormatter", "NSGeometry",
+    "std", "block2", "NSError", "NSFormatter", "NSGeometry",
     "NSNotification", "NSNumberFormatter", "NSObject", "NSRunLoop", "NSString",
     "NSTimer", "NSURL",
 ] }
 objc2-core-foundation = { version = "0.3", default-features = false, features = [
-    "std", "block2", "CFDictionary", "CFMachPort", "CFNumber", "CFRunLoop", "CFString",
+    "std", "block2", "CFDictionary", "CFMachPort", "CFNumber", "CFRunLoop",
 ] }
 objc2-core-graphics = { version = "0.3", default-features = false, features = [
     "std", "CGDirectDisplay", "CGError", "CGEvent", "CGEventSource", "CGEventTypes", "libc",
