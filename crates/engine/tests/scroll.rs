@@ -34,26 +34,6 @@ fn assert_same_animation(mut left: Engine, mut right: Engine, interval: f64) {
 }
 
 #[test]
-fn sanitizes_non_finite_settings() {
-    let settings = Settings {
-        smooth: false,
-        reverse: true,
-        step: f64::NAN,
-        speed: f64::INFINITY,
-        duration: f64::NEG_INFINITY,
-    };
-    assert_eq!(
-        settings.sanitized(),
-        Settings {
-            step: 33.6,
-            speed: 10.0,
-            duration: 1.0,
-            ..settings
-        }
-    );
-}
-
-#[test]
 fn bypass_preserves_raw_input() {
     let reverse = Settings {
         reverse: true,

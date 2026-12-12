@@ -7,6 +7,17 @@ export RUSTFLAGS="--remap-path-prefix=$HOME=~"
 
 bundle=dist/smoothscroll.app
 binary="$bundle/Contents/MacOS/smoothscroll"
+if [[ -L dist || -L "$bundle" ]]; then
+    echo "Refusing to build through a symlink in the output path." >&2
+    exit 1
+fi
+if [[ -d "$bundle" ]]; then
+    links=$(find "$bundle" \( -type l -o \( -type f -links +1 \) \) -print)
+    if [[ -n "$links" ]]; then
+        echo "Refusing to overwrite linked files in $bundle." >&2
+        exit 1
+    fi
+fi
 mkdir -p "$bundle/Contents/MacOS" "$bundle/Contents/Resources"
 targets=$(rustup target list --installed)
 target_dir=$(cargo metadata --locked --no-deps --format-version 1 | plutil -extract target_directory raw -o - -)

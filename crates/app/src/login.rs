@@ -1,5 +1,3 @@
-//! Launch on login via ServiceManagement on macOS 13 and newer.
-
 use objc2_service_management::{SMAppService, SMAppServiceStatus};
 
 pub fn status() -> SMAppServiceStatus {
